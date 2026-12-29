@@ -30,6 +30,15 @@ cd "$REPOS_ROOT"
 "$SCRIPT_DIR/timelog-by-project.sh"
 
 mkdir -p "$DEST"
+
+# macOS blocks cron from replacing files a terminal created, but not the reverse.
+# So only cron may create these; a manual run can safely replace them after that.
+# shortcut: a terminal on stdin means "manual"; pass a flag from cron if other tools run this.
+if [ -t 0 ] && { [ ! -e "$DEST/timelog.txt" ] || [ ! -e "$DEST/timelog-by-project.txt" ]; }; then
+  echo "Not in Dropbox yet, so cron must create them. Left both files in $REPOS_ROOT; the next cron run will move fresh copies."
+  exit 0
+fi
+
 mv -f timelog.txt timelog-by-project.txt "$DEST/"
 
 echo "Moved timelog.txt and timelog-by-project.txt to $DEST"
